@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6"><div class="card p-4">
+  <h4>Patient check-in</h4>
+  <dl class="row mb-3">
+    <dt class="col-4">Patient</dt><dd class="col-8">{{ appt.booked_for }}</dd>
+    <dt class="col-4">Doctor</dt><dd class="col-8">{{ appt.doctor.name }}</dd>
+    <dt class="col-4">Slot</dt><dd class="col-8">{{ appt.slot.date|date:"d M Y" }} {{ appt.slot.start_time|time:"h:i A" }}</dd>
+    <dt class="col-4">Status</dt><dd class="col-8">{{ appt.get_status_display }}{% if appt.priority %} <span class="badge priority-badge">Priority</span>{% endif %}{% if appt.checked_in %} <span class="badge text-bg-success">Checked in</span>{% endif %}</dd>
+  </dl>
+  {% if appt.status == "booked" and not appt.checked_in %}
+    <form method="post">{% csrf_token %}<button class="btn btn-success">Mark arrived</button></form>
+  {% endif %}
+</div></div></div>
+{% endblock %}

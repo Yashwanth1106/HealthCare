@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h3>{% trans "Notifications" %}</h3>
+<div class="list-group">
+  {% for n in items %}
+    <div class="list-group-item d-flex justify-content-between">
+      <div>{{ n.message }}{% if n.link %} <a href="{{ n.link }}">Open</a>{% endif %}</div>
+      <small class="text-body-secondary">{{ n.created_at|date:"d M, h:i A" }}</small>
+    </div>
+  {% empty %}<div class="list-group-item text-body-secondary">No notifications yet.</div>{% endfor %}
+</div>
+{% endblock %}

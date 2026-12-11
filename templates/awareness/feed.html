@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "My Feed" %}{% endblock %}
+{% block content %}
+<h3>{% trans "My Feed" %}</h3>
+<p class="text-body-secondary">Picked for your age group ({{ age_group }}){% if interests %} and interests: {{ interests|join:", " }}{% endif %}.
+  <a href="{% url 'accounts:profile' %}">Update interests</a></p>
+<div class="alert alert-light border"><strong>{% trans "Today's health tip" %}:</strong> {{ daily_tip }}</div>
+<div class="row g-3">
+  {% for item in items %}
+  <div class="col-md-6"><div class="card h-100 p-3">
+    <div><span class="badge text-bg-secondary">{{ item.article.get_category_display }}</span>{% if item.reason %} <small class="text-body-secondary">{{ item.reason }}</small>{% endif %}</div>
+    <h6 class="mt-2">{{ item.article.title }}</h6><p class="small">{{ item.article.summary }}</p>
+    <a class="mt-auto" href="{% url 'awareness:article_detail' item.article.pk %}">{% trans "Read more" %}</a>
+  </div></div>
+  {% empty %}<p class="text-body-secondary">No articles yet.</p>{% endfor %}
+</div>
+{% endblock %}

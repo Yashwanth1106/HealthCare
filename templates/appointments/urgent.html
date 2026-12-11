@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Urgent Booking" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+  <div class="alert alert-danger"><strong>Life-threatening emergency?</strong> Call 112 now. Urgent booking is for cases that cannot wait for a normal slot but are not life-threatening.</div>
+  <div class="card p-4">
+    <h4>{% trans "Urgent Booking" %}</h4>
+    <p class="small text-body-secondary">We pick the earliest free slot and mark your appointment as priority, so you are seen first on that day.</p>
+    <form method="post">{% csrf_token %}
+      <div class="mb-3"><label class="form-label">Specific doctor (optional)</label>
+        <select class="form-select" name="doctor"><option value="">Any doctor</option>
+          {% for d in doctors %}<option value="{{ d.pk }}" {% if request.GET.doctor == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }} - {{ d.specialization.name }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">Or specialization</label>
+        <select class="form-select" name="specialization"><option value="">Any</option>{% for s in specializations %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">For</label>
+        <select class="form-select" name="for_whom"><option value="">Myself</option>{% for d in dependents %}<option value="{{ d.pk }}">{{ d.name }} ({{ d.relation }})</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">What is the problem?</label><textarea class="form-control" name="symptoms" rows="3" required></textarea></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="confirm" id="confirm"><label class="form-check-label" for="confirm">I confirm this is urgent.</label></div>
+      <button class="btn btn-danger">Book earliest slot</button>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

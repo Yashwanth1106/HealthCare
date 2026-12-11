@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Book for {{ person.display_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card p-4">
+  <h4>Book for {{ person.display_name }}</h4>
+  <p class="small text-body-secondary">Phone {{ person.phone }}. Choose a doctor and time. Only the name, phone and reason are shared with the doctor.</p>
+  <form method="post">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.as_div }}
+    <div class="alert alert-warning small mt-3">Confirm that {{ person.first_name }} agreed to this booking before you submit. Consent is saved with the booking and recorded in the audit log.</div>
+    <button class="btn btn-success">Confirm booking</button>
+    <a class="btn btn-link" href="{% url 'appointments:operator_dashboard' %}">Back</a>
+  </form>
+</div></div></div>
+{% endblock %}

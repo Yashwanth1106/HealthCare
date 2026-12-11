@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Health Camps" %}{% endblock %}
+{% block content %}
+<h3>{% trans "Health Camps" %}</h3>
+<form class="row g-2 mb-3" method="get"><div class="col-md-5"><input class="form-control" name="area" value="{{ area }}" placeholder="Filter by area or venue (e.g. Jayanagar)"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">{% trans "Search" %}</button></div></form>
+<div class="row g-3">
+  {% for c in items %}
+  <div class="col-md-6"><div class="card h-100 p-3">
+    <h5>{{ c.title }}</h5>
+    <div class="small text-body-secondary">{{ c.date|date:"l, d M Y" }}{% if c.start_time %} at {{ c.start_time|time:"h:i A" }}{% endif %}</div>
+    <div>{{ c.venue }}, {{ c.area }}</div>
+    {% if c.description %}<p class="small mt-2 mb-0">{{ c.description }}</p>{% endif %}
+    {% if c.contact %}<div class="small mt-1">Contact: {{ c.contact }}</div>{% endif %}
+  </div></div>
+  {% empty %}<p class="text-body-secondary">No upcoming camps found.</p>{% endfor %}
+</div>
+{% endblock %}

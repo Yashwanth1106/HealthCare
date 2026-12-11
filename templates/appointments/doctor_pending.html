@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-warning">
+  {% if profile and profile.status == "rejected" %}Your doctor registration was not approved. Please contact the administrator.
+  {% else %}Your profile is waiting for admin verification. You will be notified once it is approved and can then create slots.{% endif %}
+</div>
+{% endblock %}

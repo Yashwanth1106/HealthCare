@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="p-5 mb-4 rounded-4 bg-primary-subtle">
+  <h1 class="display-6 fw-bold">{% trans "Welcome to HealthCare" %}</h1>
+  <p class="lead mb-3">{% trans "Your health, simplified" %}: book doctors online, skip the queue and learn what keeps you healthy.</p>
+  <div class="d-flex flex-wrap gap-2">
+    {% if user.is_authenticated %}
+      <a class="btn btn-primary btn-lg" href="{% url 'appointments:doctor_list' %}">{% trans "Find a doctor" %}</a>
+      {% if user.is_patient %}<a class="btn btn-danger btn-lg" href="{% url 'appointments:urgent' %}">{% trans "Urgent Booking" %}</a>{% endif %}
+    {% else %}
+      <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}">{% trans "Register" %}</a>
+      <a class="btn btn-outline-primary btn-lg" href="{% url 'accounts:login' %}">{% trans "Login" %}</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary btn-lg" href="{% url 'appointments:symptom_checker' %}">{% trans "Symptom Checker" %}</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card h-100 p-3"><h6>Smart booking</h6><p class="small mb-0">Live slots, waitlist, priority booking, reschedule and QR check-in.</p></div></div>
+  <div class="col-md-3"><div class="card h-100 p-3"><h6>Live queue</h6><p class="small mb-0">See your position and estimated waiting time from home.</p></div></div>
+  <div class="col-md-3"><div class="card h-100 p-3"><h6>Health records</h6><p class="small mb-0">Visit notes and prescriptions in one timeline with a PDF summary.</p></div></div>
+  <div class="col-md-3"><div class="card h-100 p-3"><h6>Awareness</h6><p class="small mb-0">Personal feed, quizzes, myths vs facts, camps and calculators.</p></div></div>
+</div>
+
+{% if featured %}
+<h4>Top rated doctors</h4>
+<div class="row g-3 mb-4">
+  {% for d in featured %}
+  <div class="col-md-4"><div class="card h-100 p-3">
+    <h5 class="mb-0">{{ d.name }}</h5><div class="text-body-secondary small">{{ d.specialization.name }} &middot; {{ d.experience_years }} yrs</div>
+    <div class="my-2">{% if d.avg %}<span class="rating-star">&#9733;</span> {{ d.avg|floatformat:1 }}{% else %}<span class="small text-body-secondary">No reviews yet</span>{% endif %}</div>
+    {% if user.is_authenticated %}<a class="btn btn-sm btn-primary" href="{% url 'appointments:doctor_detail' d.pk %}">{% trans "Book Appointment" %}</a>{% endif %}
+  </div></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if articles %}
+<h4>Latest health articles</h4>
+<div class="row g-3">
+  {% for a in articles %}
+  <div class="col-md-4"><div class="card h-100 p-3">
+    <span class="badge text-bg-secondary align-self-start">{{ a.get_category_display }}</span>
+    <h6 class="mt-2">{{ a.title }}</h6><p class="small">{{ a.summary }}</p>
+    <a href="{% url 'awareness:article_detail' a.pk %}" class="mt-auto">{% trans "Read more" %}</a>
+  </div></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

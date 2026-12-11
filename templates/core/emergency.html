@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Emergency & First Aid" %}{% endblock %}
+{% block content %}
+<h3 class="text-danger">{% trans "Emergency & First Aid" %}</h3>
+<div class="alert alert-danger"><strong>In a life-threatening emergency call 112 immediately.</strong> Do not wait for an online appointment.</div>
+<div class="row g-3 mb-2">
+  <div class="col-6 col-md-3"><div class="card text-center p-3"><div class="display-6">112</div><div class="small">National emergency number</div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center p-3"><div class="display-6">108</div><div class="small">Ambulance (many states)</div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center p-3"><div class="display-6">104</div><div class="small">Health helpline (Karnataka)</div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center p-3"><div class="display-6">14416</div><div class="small">Tele-MANAS mental health support</div></div></div>
+</div>
+<p class="small text-body-secondary">Helpline numbers can differ by state. Please verify the numbers for your area.</p>
+<h4 class="mt-4">First-aid guide</h4>
+<div class="accordion" id="fa">
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#g1">Burns</button></h2>
+    <div id="g1" class="accordion-collapse collapse" data-bs-parent="#fa"><div class="accordion-body"><ol><li>Cool the burn under cool running water for about 20 minutes.</li><li>Remove rings, watches and tight clothing near the burn before swelling starts.</li><li>Cover loosely with a clean, non-fluffy cloth or cling film.</li><li>Do not apply ice, butter or toothpaste, and do not burst blisters.</li><li>Get medical help for large burns, burns on the face, hands or genitals, and chemical or electrical burns.</li></ol></div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#g2">Choking (conscious adult)</button></h2>
+    <div id="g2" class="accordion-collapse collapse" data-bs-parent="#fa"><div class="accordion-body"><ol><li>Ask "Are you choking?" and encourage them to cough.</li><li>If they cannot cough, speak or breathe: give up to 5 firm back blows between the shoulder blades.</li><li>Then give up to 5 abdominal thrusts (stand behind, fist above the navel, pull inward and upward).</li><li>Alternate until the object comes out. Call 112 if it does not clear or the person becomes unresponsive.</li><li>Infants and young children need different techniques; learn them in a certified first-aid course.</li></ol></div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#g3">Severe bleeding</button></h2>
+    <div id="g3" class="accordion-collapse collapse" data-bs-parent="#fa"><div class="accordion-body"><ol><li>Press firmly on the wound with a clean cloth or bandage.</li><li>Keep pressing. If blood soaks through, add more cloth on top; do not remove the first layer.</li><li>Raise the injured limb if possible and keep the person lying down.</li><li>Call 112.</li></ol></div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#g4">Fainting</button></h2>
+    <div id="g4" class="accordion-collapse collapse" data-bs-parent="#fa"><div class="accordion-body"><ol><li>Lay the person flat and raise their legs about 30 cm.</li><li>Loosen tight clothing and check that they are breathing normally.</li><li>Give fresh air. Do not give food or drink until fully awake.</li><li>Call for help if they do not wake within a minute, are injured, or breathe abnormally.</li></ol></div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#g5">Possible heart attack</button></h2>
+    <div id="g5" class="accordion-collapse collapse" data-bs-parent="#fa"><div class="accordion-body"><ol><li>Warning signs: chest pressure or pain, pain spreading to the arm, jaw or back, sweating, breathlessness, nausea.</li><li>Call 112 immediately and follow the dispatcher's instructions.</li><li>Keep the person calm, seated and resting. Loosen tight clothing.</li><li>If the person becomes unresponsive and is not breathing normally, start CPR if you are trained.</li></ol></div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#g6">Heat stroke</button></h2>
+    <div id="g6" class="accordion-collapse collapse" data-bs-parent="#fa"><div class="accordion-body"><ol><li>Move the person to a cool, shaded place and call 112.</li><li>Cool the body with wet cloths or water and fan the person.</li><li>Give small sips of water only if fully conscious.</li></ol></div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#g7">Suspected fracture</button></h2>
+    <div id="g7" class="accordion-collapse collapse" data-bs-parent="#fa"><div class="accordion-body"><ol><li>Keep the injured part still; do not try to straighten it.</li><li>Support it with a splint or padding and apply a cold pack wrapped in cloth.</li><li>Seek medical care promptly.</li></ol></div></div></div>
+  <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#g8">Snake bite</button></h2>
+    <div id="g8" class="accordion-collapse collapse" data-bs-parent="#fa"><div class="accordion-body"><ol><li>Keep the person calm and still; limit movement of the bitten limb and remove rings or tight items.</li><li>Get to a hospital immediately (call 108 or 112).</li><li>Do not cut the wound, suck the venom, apply a tight tourniquet or use home remedies.</li></ol></div></div></div>
+</div>
+<p class="small text-body-secondary mt-3">This guide is general information. A certified first-aid course is the best preparation.</p>
+{% endblock %}

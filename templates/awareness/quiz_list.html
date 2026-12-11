@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Health Quiz" %}{% endblock %}
+{% block content %}
+<h3>{% trans "Health Quiz" %}</h3>
+<div class="row g-3">
+  {% for slug, q in quizzes %}
+  <div class="col-md-6"><div class="card h-100 p-3"><h5>{{ q.title }}</h5><p class="small">{{ q.intro }}</p>
+    <a class="btn btn-primary mt-auto align-self-start" href="{% url 'awareness:quiz_take' slug %}">Start quiz</a></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

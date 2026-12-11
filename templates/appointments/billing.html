@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Bills and Prescriptions{% endblock %}
+{% block content %}
+<h3 class="mb-3">Bills and prescriptions</h3>
+<div class="table-responsive card p-0"><table class="table align-middle mb-0">
+  <thead><tr><th>Date</th><th>Doctor</th><th>For</th><th>Total</th><th>Payment</th><th>Documents</th></tr></thead>
+  <tbody>
+  {% for a in appts %}
+    <tr>
+      <td>{{ a.slot.date|date:"d M Y" }}</td>
+      <td>{{ a.doctor.name }}<div class="small text-body-secondary">{{ a.doctor.specialization.name }}</div></td>
+      <td>{{ a.booked_for }}</td>
+      <td>{% if a.bill %}&#8377;{{ a.bill.total|floatformat:2 }}{% else %}<span class="text-body-secondary">-</span>{% endif %}</td>
+      <td>{% if a.bill %}{% if a.bill.is_paid %}<span class="badge text-bg-success">Paid</span>{% else %}<span class="badge text-bg-warning">Pending</span>{% endif %}{% else %}-{% endif %}</td>
+      <td class="text-nowrap">
+        {% if a.record %}<a class="btn btn-sm btn-outline-primary" href="{% url 'appointments:prescription_pdf' a.pk %}">Prescription PDF</a>{% endif %}
+        {% if a.bill %}<a class="btn btn-sm btn-outline-success" href="{% url 'appointments:bill_pdf' a.pk %}">Bill PDF</a>{% endif %}
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="text-body-secondary p-4">Bills and prescriptions appear here after a completed visit.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Register" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="card p-4">
+    <h3 class="mb-1">{% if kind == "doctor" %}Doctor registration{% else %}Patient registration{% endif %}</h3>
+    <p class="text-body-secondary small">
+      {% if kind == "doctor" %}An admin verifies your licence before your profile goes live.
+      <a href="{% url 'accounts:register' %}">Register as patient instead</a>
+      {% else %}Already a doctor? <a href="{% url 'accounts:register_doctor' %}">Register as doctor</a>{% endif %}
+    </p>
+    <form method="post" class="dj">{% csrf_token %}
+      {{ form.as_div }}
+      <button class="btn btn-primary mt-3">{% trans "Register" %}</button>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

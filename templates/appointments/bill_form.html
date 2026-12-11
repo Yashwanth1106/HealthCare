@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Bill{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card p-4">
+  <h4>Consultation bill <span class="small text-body-secondary">{{ bill.number }}</span></h4>
+  <p class="small text-body-secondary mb-3">{{ appt.booked_for }} &middot; {{ appt.slot.date|date:"d M Y" }}</p>
+  <table class="table table-sm">
+    <tr><td>Consultation fee</td><td class="text-end">&#8377;{{ bill.consultation_fee|floatformat:2 }}</td></tr>
+    {% if bill.extra_amount %}<tr><td>{{ bill.extra_description|default:"Additional charges" }}</td><td class="text-end">&#8377;{{ bill.extra_amount|floatformat:2 }}</td></tr>{% endif %}
+    <tr class="fw-bold"><td>Total</td><td class="text-end">&#8377;{{ bill.total|floatformat:2 }}</td></tr>
+  </table>
+  <form method="post">{% csrf_token %}
+    <div class="mb-2"><label class="form-label" for="ed">Extra charge description</label><input class="form-control" id="ed" name="extra_description" maxlength="200" value="{{ bill.extra_description }}"></div>
+    <div class="mb-2"><label class="form-label" for="ea">Extra charge amount (Rs.)</label><input class="form-control" id="ea" type="number" step="0.01" min="0" name="extra_amount" value="{{ bill.extra_amount }}"></div>
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="mp" name="mark_paid" {% if bill.is_paid %}checked{% endif %}><label class="form-check-label" for="mp">Payment received</label></div>
+    <div class="mb-3"><label class="form-label" for="pm">Payment mode</label>
+      <select class="form-select" id="pm" name="payment_mode"><option value="">---------</option>
+        {% for code, label in modes %}<option value="{{ code }}" {% if bill.payment_mode == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary">Save bill</button>
+    <a class="btn btn-link" href="{% url 'appointments:bill_pdf' appt.pk %}">Download bill PDF</a>
+  </form>
+</div></div></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Awareness Calendar" %}{% endblock %}
+{% block content %}
+<h3>{% trans "Awareness Calendar" %}</h3>
+{% if upcoming %}<div class="alert alert-info">Next up: <strong>{{ upcoming.1.title }}</strong> on {{ upcoming.0|date:"d M Y" }}.
+  {% if upcoming.1.article %}<a href="{% url 'awareness:article_detail' upcoming.1.article.pk %}">Read related article</a>{% else %}<a href="{% url 'awareness:article_list' %}?category={{ upcoming.1.category }}">Related articles</a>{% endif %}</div>{% endif %}
+<div class="row g-3">
+  {% for num, name, events in months %}
+  <div class="col-md-6 col-lg-4"><div class="card h-100 {% if num == this_month %}border-primary{% endif %}">
+    <div class="card-header {% if num == this_month %}bg-primary text-white{% endif %}">{{ name }}</div>
+    <ul class="list-group list-group-flush">
+      {% for e in events %}<li class="list-group-item"><strong>{{ e.day }}</strong> {{ e.title }}
+        {% if e.article %}<a class="small" href="{% url 'awareness:article_detail' e.article.pk %}">read</a>{% elif e.category %}<a class="small" href="{% url 'awareness:article_list' %}?category={{ e.category }}">articles</a>{% endif %}</li>
+      {% empty %}<li class="list-group-item text-body-secondary small">No events</li>{% endfor %}
+    </ul></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

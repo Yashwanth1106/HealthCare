@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h3>Users</h3>
+  <div class="btn-group btn-group-sm"><a class="btn btn-outline-secondary" href="?">All</a><a class="btn btn-outline-secondary" href="?role=patient">Patients</a><a class="btn btn-outline-secondary" href="?role=doctor">Doctors</a><a class="btn btn-outline-secondary" href="?role=admin">Admins</a></div></div>
+<div class="table-responsive"><table class="table table-sm align-middle">
+  <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Active</th><th></th></tr></thead>
+  <tbody>{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.display_name }}</td><td>{{ u.email }}</td><td>{{ u.effective_role }}</td><td>{{ u.date_joined|date:"d M Y" }}</td>
+    <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Disabled</span>{% endif %}</td>
+    <td><form method="post" action="{% url 'core:toggle_user' u.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

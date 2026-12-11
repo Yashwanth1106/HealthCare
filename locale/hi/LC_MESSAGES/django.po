@@ -1,0 +1,127 @@
+msgid ""
+msgstr ""
+"Language: hi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Home"
+msgstr "होम"
+
+msgid "Doctors"
+msgstr "डॉक्टर"
+
+msgid "Symptom Checker"
+msgstr "लक्षण जाँच"
+
+msgid "Health Awareness"
+msgstr "स्वास्थ्य जागरूकता"
+
+msgid "Articles"
+msgstr "लेख"
+
+msgid "My Feed"
+msgstr "मेरी फ़ीड"
+
+msgid "Awareness Calendar"
+msgstr "जागरूकता कैलेंडर"
+
+msgid "Myth vs Fact"
+msgstr "मिथक बनाम तथ्य"
+
+msgid "Health Camps"
+msgstr "स्वास्थ्य शिविर"
+
+msgid "Health Quiz"
+msgstr "स्वास्थ्य क्विज़"
+
+msgid "Health Tools"
+msgstr "स्वास्थ्य उपकरण"
+
+msgid "Emergency & First Aid"
+msgstr "आपातकाल और प्राथमिक उपचार"
+
+msgid "My Appointments"
+msgstr "मेरी अपॉइंटमेंट"
+
+msgid "Health Records"
+msgstr "स्वास्थ्य रिकॉर्ड"
+
+msgid "Reminders"
+msgstr "रिमाइंडर"
+
+msgid "Notifications"
+msgstr "सूचनाएँ"
+
+msgid "Profile"
+msgstr "प्रोफ़ाइल"
+
+msgid "Family Members"
+msgstr "परिवार के सदस्य"
+
+msgid "Login"
+msgstr "लॉगिन"
+
+msgid "Register"
+msgstr "पंजीकरण"
+
+msgid "Logout"
+msgstr "लॉग आउट"
+
+msgid "Dashboard"
+msgstr "डैशबोर्ड"
+
+msgid "Manage"
+msgstr "प्रबंधन"
+
+msgid "Book Appointment"
+msgstr "अपॉइंटमेंट बुक करें"
+
+msgid "Search"
+msgstr "खोजें"
+
+msgid "Urgent Booking"
+msgstr "तत्काल बुकिंग"
+
+msgid "Join Waitlist"
+msgstr "प्रतीक्षा सूची में जुड़ें"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Reschedule"
+msgstr "पुनर्निर्धारित करें"
+
+msgid "Today's health tip"
+msgstr "आज की स्वास्थ्य सलाह"
+
+msgid "Language"
+msgstr "भाषा"
+
+msgid "Dark mode"
+msgstr "डार्क मोड"
+
+msgid "Find a doctor"
+msgstr "डॉक्टर खोजें"
+
+msgid "Welcome to HealthCare"
+msgstr "हेल्थकेयर में आपका स्वागत है"
+
+msgid "Your health, simplified"
+msgstr "आपका स्वास्थ्य, सरल बनाया गया"
+
+msgid "Ask our assistant"
+msgstr "हमारे सहायक से पूछें"
+
+msgid "Send"
+msgstr "भेजें"
+
+msgid "Save"
+msgstr "सहेजें"
+
+msgid "Read more"
+msgstr "और पढ़ें"
+
+msgid "Upcoming"
+msgstr "आगामी"
+
+msgid "Past"
+msgstr "पिछली"

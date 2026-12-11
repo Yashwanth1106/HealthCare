@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Booking receipt{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8"><div class="card p-4 receipt">
+  <div class="d-flex justify-content-between flex-wrap">
+    <h4 class="mb-0">Appointment confirmation</h4><span class="small text-body-secondary">Ref. AP-{{ appt.pk|stringformat:"06d" }}</span>
+  </div>
+  <hr>
+  <dl class="row mb-0">
+    <dt class="col-4">Patient</dt><dd class="col-8">{{ appt.booked_for }}</dd>
+    <dt class="col-4">Doctor</dt><dd class="col-8">{{ appt.doctor.name }} ({{ appt.doctor.specialization.name }})</dd>
+    <dt class="col-4">Date and time</dt><dd class="col-8">{{ appt.slot.date|date:"l, d M Y" }} at {{ appt.slot.start_time|time:"h:i A" }}</dd>
+    {% if appt.slot.camp %}<dt class="col-4">Venue</dt><dd class="col-8">{{ appt.slot.camp.venue }}</dd>{% endif %}
+    <dt class="col-4">Fee</dt><dd class="col-8">&#8377;{% if appt.slot.camp %}{{ appt.slot.camp.fee|floatformat:0 }}{% else %}{{ appt.doctor.fees|floatformat:0 }}{% endif %}</dd>
+    {% if appt.booked_by_operator %}
+    <dt class="col-4">Booked by</dt><dd class="col-8">CSC operator {{ appt.booked_by_operator.display_name }}</dd>
+    <dt class="col-4">Consent</dt><dd class="col-8">{% if appt.consent_given %}Recorded{% else %}Not recorded{% endif %}</dd>
+    {% endif %}
+  </dl>
+  <p class="small text-body-secondary mt-3 mb-0">Arrive 10 minutes early and carry a photo ID. Consultation details are shared only with the doctor for this visit.</p>
+  <div class="d-print-none mt-3 d-flex gap-2"><button class="btn btn-primary" onclick="window.print()">Print receipt</button>
+    <a class="btn btn-outline-secondary" href="{% url 'appointments:detail' appt.pk %}">Open appointment</a></div>
+</div></div></div>
+{% endblock %}

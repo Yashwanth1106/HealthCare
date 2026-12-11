@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Community and Camps{% endblock %}
+{% block content %}
+<div class="page-head mb-3"><h3 class="mb-0">Community demand and camps</h3>
+  <div class="text-body-secondary small">Camp trigger: {{ threshold }} requests for one specialist in one cluster (set with COMMUNITY_CAMP_THRESHOLD).</div></div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-3 mb-4"><h6>Demand by cluster</h6>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Cluster</th><th>Specialist</th><th>Requests</th><th>Status</th></tr></thead><tbody>
+      {% for r in demand %}<tr><td>{{ r.cluster.name }}</td><td>{{ r.spec.name }}</td><td>{{ r.count }}</td>
+        <td>{% if r.ready %}<span class="badge text-bg-success">Ready to schedule</span>{% else %}<span class="badge text-bg-secondary">{{ r.percent }}%</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-body-secondary">No requests yet.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card p-3"><h6>Scheduled camps</h6>
+      <ul class="list-group list-group-flush">{% for c in camps %}<li class="list-group-item px-0">{{ c.date|date:"d M Y" }} &middot; {{ c.title }} &middot; {{ c.venue }} &middot; {{ c.status }}</li>
+      {% empty %}<li class="list-group-item px-0 text-body-secondary">No camps yet.</li>{% endfor %}</ul></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-4 mb-4"><h5>Schedule a camp</h5>
+      <form method="post">{% csrf_token %}{{ form.as_div }}<button class="btn btn-primary mt-2">Create camp and slots</button></form></div>
+    <div class="card p-3"><h6>Operator bookings (audit)</h6>
+      <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Operator</th><th>Person</th><th>When</th><th>Consent</th></tr></thead><tbody>
+      {% for b in bookings %}<tr><td>{{ b.booked_by_operator.username }}</td><td>{{ b.patient.display_name }}</td><td>{{ b.slot.date|date:"d M" }}</td><td>{% if b.consent_given %}Yes{% else %}No{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-body-secondary">No operator bookings.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}

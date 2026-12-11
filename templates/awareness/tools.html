@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Health Tools" %}{% endblock %}
+{% block content %}
+<h3>{% trans "Health Tools" %}</h3>
+<p class="text-body-secondary">Quick estimates for general awareness. They do not replace advice from your doctor or dietitian.</p>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card p-3 h-100">
+    <h5>BMI calculator</h5>
+    <form method="post">{% csrf_token %}<input type="hidden" name="tool" value="bmi">
+      <input class="form-control mb-2" name="weight" type="number" step="0.1" placeholder="Weight (kg)" required>
+      <input class="form-control mb-2" name="height" type="number" step="0.1" placeholder="Height (cm)" required>
+      <button class="btn btn-primary">Calculate</button></form>
+    {% if out.bmi %}<div class="alert alert-info mt-3 mb-0">BMI <strong>{{ out.bmi.value }}</strong>: {{ out.bmi.category }}.<div class="small">People of Asian origin can face health risks at lower BMI (from about 23).</div></div>{% endif %}
+  </div></div>
+  <div class="col-lg-4"><div class="card p-3 h-100">
+    <h5>Daily calorie estimate</h5>
+    <form method="post">{% csrf_token %}<input type="hidden" name="tool" value="calorie">
+      <input class="form-control mb-2" name="weight" type="number" step="0.1" placeholder="Weight (kg)" required>
+      <input class="form-control mb-2" name="height" type="number" step="0.1" placeholder="Height (cm)" required>
+      <input class="form-control mb-2" name="age" type="number" placeholder="Age" required>
+      <select class="form-select mb-2" name="gender"><option value="M">Male</option><option value="F">Female</option></select>
+      <button class="btn btn-primary">Calculate</button></form>
+    {% if out.calorie %}<div class="alert alert-info mt-3 mb-0">Resting energy: <strong>{{ out.calorie.bmr }}</strong> kcal/day<ul class="mb-0">{% for name, kcal in out.calorie.levels %}<li>{{ name }}: {{ kcal }} kcal</li>{% endfor %}</ul></div>{% endif %}
+  </div></div>
+  <div class="col-lg-4"><div class="card p-3 h-100">
+    <h5>Water intake</h5>
+    <form method="post">{% csrf_token %}<input type="hidden" name="tool" value="water">
+      <input class="form-control mb-2" name="weight" type="number" step="0.1" placeholder="Weight (kg)" required>
+      <input class="form-control mb-2" name="exercise" type="number" placeholder="Exercise minutes per day">
+      <button class="btn btn-primary">Calculate</button></form>
+    {% if out.water %}<div class="alert alert-info mt-3 mb-0">About <strong>{{ out.water.litres }} litres</strong> a day (roughly {{ out.water.glasses }} glasses). Needs rise in hot weather or illness.</div>{% endif %}
+    <hr><h6>Browser water reminder</h6>
+    <p class="small mb-2">Keep this tab open and get a nudge on a schedule.</p>
+    <div class="input-group input-group-sm"><input id="water-min" type="number" min="15" value="60" class="form-control"><span class="input-group-text">minutes</span>
+      <button class="btn btn-outline-primary" id="water-start" type="button">Start</button><button class="btn btn-outline-secondary" id="water-stop" type="button">Stop</button></div>
+    <div class="small text-body-secondary mt-1" id="water-status"></div>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  var timer = null, status = document.getElementById("water-status");
+  document.getElementById("water-start").addEventListener("click", function () {
+    var mins = Math.max(15, parseInt(document.getElementById("water-min").value) || 60);
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    clearInterval(timer);
+    timer = setInterval(function () {
+      if ("Notification" in window && Notification.permission === "granted") new Notification("Time to drink water");
+      else alert("Time to drink water");
+    }, mins * 60000);
+    status.textContent = "Reminder active every " + mins + " minutes while this tab stays open.";
+  });
+  document.getElementById("water-stop").addEventListener("click", function () { clearInterval(timer); status.textContent = "Reminder stopped."; });
+</script>
+{% endblock %}

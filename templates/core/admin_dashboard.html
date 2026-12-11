@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">{% trans "Manage" %}</h3>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'core:user_list' %}">Users</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'core:audit_log' %}">Audit log</a>
+    <a class="btn btn-outline-secondary btn-sm" href="/admin/">Content admin (articles, events, camps, myths)</a>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">Patients</div><div class="display-6">{{ n_patients }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">Approved doctors</div><div class="display-6">{{ n_doctors }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">Appointments</div><div class="display-6">{{ stats.total }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">No-show rate</div><div class="display-6">{{ stats.no_show_rate }}%</div></div></div>
+</div>
+
+<div class="card p-3 mb-4">
+  <h5>Doctor verification queue</h5>
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Doctor</th><th>Specialization</th><th>Licence</th><th>Qualification</th><th></th></tr></thead>
+    <tbody>
+    {% for d in pending %}
+      <tr><td>{{ d.name }}<div class="small text-body-secondary">{{ d.user.email }}</div></td><td>{{ d.specialization.name }}</td><td>{{ d.license_no }}</td><td>{{ d.qualification }}</td>
+        <td class="text-end">
+          <form method="post" action="{% url 'core:doctor_review' d.pk 'approve' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="post" action="{% url 'core:doctor_review' d.pk 'reject' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Reject</button></form>
+        </td></tr>
+    {% empty %}<tr><td colspan="5" class="text-body-secondary">No doctors waiting for verification.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="card p-3"><h6>Appointments per day</h6><div class="chart-wrap"><canvas id="c-days"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card p-3"><h6>Status mix</h6><div class="chart-wrap"><canvas id="c-status"></canvas></div></div></div>
+  <div class="col-lg-8"><div class="card p-3"><h6>Peak hours</h6><div class="chart-wrap"><canvas id="c-hours"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card p-3"><h6>Busiest doctors</h6>
+    <ul class="list-group list-group-flush">{% for d in top_doctors %}<li class="list-group-item d-flex justify-content-between">{{ d.name }}<span class="badge text-bg-primary">{{ d.n }}</span></li>{% empty %}<li class="list-group-item">No data</li>{% endfor %}</ul></div></div>
+</div>
+
+<div class="card p-3">
+  <h5>Export reports</h5>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-success btn-sm" href="{% url 'core:export' 'appointments' 'xlsx' %}">Appointments (Excel)</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'core:export' 'appointments' 'pdf' %}">Appointments (PDF)</a>
+    <a class="btn btn-outline-success btn-sm" href="{% url 'core:export' 'doctors' 'xlsx' %}">Doctors (Excel)</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'core:export' 'doctors' 'pdf' %}">Doctors (PDF)</a>
+    <a class="btn btn-outline-success btn-sm" href="{% url 'core:export' 'users' 'xlsx' %}">Users (Excel)</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'core:export' 'users' 'pdf' %}">Users (PDF)</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+fetch("{% url 'core:stats_json' %}").then(r => r.json()).then(d => {
+  var opts = {maintainAspectRatio: false, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}};
+  new Chart(document.getElementById("c-days"), {type: "bar", data: {labels: d.days.labels, datasets: [{label: "Appointments", data: d.days.counts, backgroundColor: "#0d6efd"}]}, options: opts});
+  new Chart(document.getElementById("c-hours"), {type: "line", data: {labels: d.hours.labels, datasets: [{label: "Appointments", data: d.hours.counts, borderColor: "#198754", tension: .3}]}, options: opts});
+  new Chart(document.getElementById("c-status"), {type: "doughnut", data: {labels: Object.keys(d.status), datasets: [{data: Object.values(d.status), backgroundColor: ["#0d6efd","#198754","#dc3545","#fd7e14","#6c757d"]}]}, options: {maintainAspectRatio: false}});
+});
+</script>
+{% endblock %}

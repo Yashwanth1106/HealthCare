@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Book Appointment" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+  <div class="card p-4">
+    <h4>{% trans "Book Appointment" %}</h4>
+    <p class="mb-3"><strong>{{ slot.doctor.name }}</strong> ({{ slot.doctor.specialization.name }})<br>
+      {{ slot.date|date:"l, d M Y" }} at {{ slot.start_time|time:"h:i A" }} &middot; Fees &#8377;{{ slot.doctor.fees|floatformat:0 }}</p>
+    <form method="post">{% csrf_token %}
+      <div class="mb-3"><label class="form-label">Appointment for</label>
+        <select class="form-select" name="for_whom">
+          <option value="">Myself ({{ user.display_name }})</option>
+          {% for d in dependents %}<option value="{{ d.pk }}">{{ d.name }} ({{ d.relation }})</option>{% endfor %}
+        </select>
+        {% if not dependents %}<div class="form-text">Add family members in <a href="{% url 'accounts:profile' %}">your profile</a>.</div>{% endif %}</div>
+      <div class="mb-3"><label class="form-label">Reason for visit</label><input class="form-control" name="reason" maxlength="200"></div>
+      <div class="mb-3"><label class="form-label">Symptoms (optional)</label><textarea class="form-control" name="symptoms" rows="3"></textarea></div>
+      <button class="btn btn-success">Confirm booking</button>
+      <a class="btn btn-link" href="{% url 'appointments:doctor_detail' slot.doctor.pk %}">Back</a>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

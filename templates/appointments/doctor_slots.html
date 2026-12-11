@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Slots and leave{% endblock %}
+{% block content %}
+<h3>Slots &amp; leave</h3>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="card p-3">
+    <h5>Generate slots</h5>
+    <form method="post" action="{% url 'appointments:doctor_generate_slots' %}" class="dj">{% csrf_token %}{{ slot_form.as_div }}<button class="btn btn-primary mt-2">Create slots</button></form>
+  </div></div>
+  <div class="col-lg-6"><div class="card p-3">
+    <h5>Mark leave</h5>
+    <p class="small text-body-secondary">Slots in this range are blocked. Patients with bookings are notified and asked to reschedule.</p>
+    <form method="post" action="{% url 'appointments:doctor_leave' %}" class="dj" onsubmit="return confirm('Block these dates and notify booked patients?')">{% csrf_token %}{{ leave_form.as_div }}<button class="btn btn-warning mt-2">Save leave</button></form>
+    {% if leaves %}<hr><div class="small">Recent leave: {% for l in leaves %}{{ l.start_date|date:"d M" }} - {{ l.end_date|date:"d M" }}{% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+  </div></div>
+</div>
+<h5>Next 14 days</h5>
+<form method="post" action="{% url 'appointments:doctor_delete_slots' %}">{% csrf_token %}
+  <div class="table-responsive"><table class="table table-sm align-middle">
+    <thead><tr><th></th><th>Date</th><th>Time</th><th>State</th></tr></thead>
+    <tbody>{% for s in slots %}<tr>
+      <td>{% if not s.is_booked and not s.appointments.all %}<input type="checkbox" class="form-check-input" name="slot_ids" value="{{ s.pk }}">{% endif %}</td>
+      <td>{{ s.date|date:"D d M" }}</td><td>{{ s.start_time|time:"h:i A" }}</td>
+      <td>{% if s.is_blocked %}<span class="badge text-bg-secondary">On leave</span>{% elif s.is_booked %}<span class="badge text-bg-danger">Booked</span>{% else %}<span class="badge text-bg-success">Free</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-body-secondary">No slots yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if slots %}<button class="btn btn-sm btn-outline-danger">Delete selected free slots</button>{% endif %}
+</form>
+{% endblock %}

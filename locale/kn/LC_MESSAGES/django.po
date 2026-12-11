@@ -1,0 +1,127 @@
+msgid ""
+msgstr ""
+"Language: kn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Home"
+msgstr "ಮುಖಪುಟ"
+
+msgid "Doctors"
+msgstr "ವೈದ್ಯರು"
+
+msgid "Symptom Checker"
+msgstr "ಲಕ್ಷಣ ಪರಿಶೀಲಕ"
+
+msgid "Health Awareness"
+msgstr "ಆರೋಗ್ಯ ಜಾಗೃತಿ"
+
+msgid "Articles"
+msgstr "ಲೇಖನಗಳು"
+
+msgid "My Feed"
+msgstr "ನನ್ನ ಫೀಡ್"
+
+msgid "Awareness Calendar"
+msgstr "ಜಾಗೃತಿ ಕ್ಯಾಲೆಂಡರ್"
+
+msgid "Myth vs Fact"
+msgstr "ಮಿಥ್ಯೆ ಮತ್ತು ಸತ್ಯ"
+
+msgid "Health Camps"
+msgstr "ಆರೋಗ್ಯ ಶಿಬಿರಗಳು"
+
+msgid "Health Quiz"
+msgstr "ಆರೋಗ್ಯ ರಸಪ್ರಶ್ನೆ"
+
+msgid "Health Tools"
+msgstr "ಆರೋಗ್ಯ ಸಾಧನಗಳು"
+
+msgid "Emergency & First Aid"
+msgstr "ತುರ್ತು ಮತ್ತು ಪ್ರಥಮ ಚಿಕಿತ್ಸೆ"
+
+msgid "My Appointments"
+msgstr "ನನ್ನ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು"
+
+msgid "Health Records"
+msgstr "ಆರೋಗ್ಯ ದಾಖಲೆಗಳು"
+
+msgid "Reminders"
+msgstr "ಜ್ಞಾಪನೆಗಳು"
+
+msgid "Notifications"
+msgstr "ಅಧಿಸೂಚನೆಗಳು"
+
+msgid "Profile"
+msgstr "ಪ್ರೊಫೈಲ್"
+
+msgid "Family Members"
+msgstr "ಕುಟುಂಬ ಸದಸ್ಯರು"
+
+msgid "Login"
+msgstr "ಲಾಗಿನ್"
+
+msgid "Register"
+msgstr "ನೋಂದಣಿ"
+
+msgid "Logout"
+msgstr "ಲಾಗ್ ಔಟ್"
+
+msgid "Dashboard"
+msgstr "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್"
+
+msgid "Manage"
+msgstr "ನಿರ್ವಹಣೆ"
+
+msgid "Book Appointment"
+msgstr "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ"
+
+msgid "Search"
+msgstr "ಹುಡುಕಿ"
+
+msgid "Urgent Booking"
+msgstr "ತುರ್ತು ಬುಕಿಂಗ್"
+
+msgid "Join Waitlist"
+msgstr "ಕಾಯುವ ಪಟ್ಟಿಗೆ ಸೇರಿ"
+
+msgid "Cancel"
+msgstr "ರದ್ದುಮಾಡಿ"
+
+msgid "Reschedule"
+msgstr "ಮರುನಿಗದಿ ಮಾಡಿ"
+
+msgid "Today's health tip"
+msgstr "ಇಂದಿನ ಆರೋಗ್ಯ ಸಲಹೆ"
+
+msgid "Language"
+msgstr "ಭಾಷೆ"
+
+msgid "Dark mode"
+msgstr "ಡಾರ್ಕ್ ಮೋಡ್"
+
+msgid "Find a doctor"
+msgstr "ವೈದ್ಯರನ್ನು ಹುಡುಕಿ"
+
+msgid "Welcome to HealthCare"
+msgstr "ಹೆಲ್ತ್‌ಕೇರ್‌ಗೆ ಸ್ವಾಗತ"
+
+msgid "Your health, simplified"
+msgstr "ನಿಮ್ಮ ಆರೋಗ್ಯ, ಸರಳವಾಗಿ"
+
+msgid "Ask our assistant"
+msgstr "ನಮ್ಮ ಸಹಾಯಕರನ್ನು ಕೇಳಿ"
+
+msgid "Send"
+msgstr "ಕಳುಹಿಸಿ"
+
+msgid "Save"
+msgstr "ಉಳಿಸಿ"
+
+msgid "Read more"
+msgstr "ಇನ್ನಷ್ಟು ಓದಿ"
+
+msgid "Upcoming"
+msgstr "ಮುಂಬರುವ"
+
+msgid "Past"
+msgstr "ಹಿಂದಿನ"

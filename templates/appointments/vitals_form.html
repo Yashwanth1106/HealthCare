@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7"><div class="card p-4">
+  <h4>{{ title }}</h4>
+  <p class="small text-body-secondary">Enter any reading you have. Leave blanks for values you did not measure.</p>
+  <form method="post" class="dj" novalidate>{% csrf_token %}{{ form.non_field_errors }}{{ form.as_div }}
+    <button class="btn btn-success mt-3">Save reading</button>
+    <a class="btn btn-link mt-3" href="{% url 'appointments:insights' %}">Cancel</a></form>
+</div></div></div>
+{% endblock %}

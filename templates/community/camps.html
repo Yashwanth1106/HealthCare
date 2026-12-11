@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Community Camps{% endblock %}
+{% block content %}
+<div class="page-head mb-3"><h3 class="mb-0">Community specialist camps</h3>
+  <div class="text-body-secondary small">Ask for a specialist for your village cluster. When enough neighbours ask, the admin schedules a camp near you.</div></div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card p-4 mb-4"><h5>Request a specialist</h5>
+      <form method="post">{% csrf_token %}
+        <div class="mb-3"><label class="form-label" for="cl">Your cluster</label>
+          <select class="form-select" id="cl" name="cluster" required>{% for c in clusters %}<option value="{{ c.pk }}" {% if c.pk == my_cluster.pk %}selected{% endif %}>{{ c.name }}{% if c.district %} ({{ c.district }}){% endif %}</option>{% endfor %}</select></div>
+        <div class="mb-3"><label class="form-label" for="sp">Specialist needed</label>
+          <select class="form-select" id="sp" name="specialization" required>{% for s in specializations %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></div>
+        <button class="btn btn-primary">Send request</button>
+      </form>
+      {% if my_requests %}<div class="small mt-3"><strong>Your requests:</strong>
+        {% for r in my_requests %}<div>{{ r.specialization.name }} in {{ r.cluster.name }}</div>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="card p-4"><h6>Demand in your area</h6>
+      <p class="small text-body-secondary">A camp is scheduled when requests reach {{ threshold }} for one specialist in one cluster.</p>
+      {% for row in demand %}
+        <div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ row.spec.name }} &middot; {{ row.cluster.name }}</span><span>{{ row.count }}/{{ threshold }}</span></div>
+          <div class="progress" role="progressbar" aria-label="{{ row.spec.name }} demand" aria-valuenow="{{ row.count }}" aria-valuemin="0" aria-valuemax="{{ threshold }}"><div class="progress-bar {% if row.ready %}bg-success{% endif %}" style="width: {{ row.percent }}%"></div></div></div>
+      {% empty %}<div class="small text-body-secondary">No requests yet. Be the first.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <h5>Upcoming camps{% if my_cluster %} in {{ my_cluster.name }}{% endif %}</h5>
+    {% for c in camps %}
+      <div class="card p-3 mb-3 camp-card">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <div><strong>{{ c.title }}</strong><div class="small text-body-secondary">{{ c.doctor.name }} &middot; {{ c.venue }}</div></div>
+          <span class="badge text-bg-info align-self-start">{{ c.date|date:"D d M" }} &middot; {{ c.start_time|time:"h:i A" }}</span>
+        </div>
+        <div class="small mt-2">{{ c.free_slots_count }} slot(s) free &middot; Fee &#8377;{{ c.fee|floatformat:0 }}</div>
+        <a class="btn btn-sm btn-outline-primary mt-2" href="{% url 'appointments:doctor_detail' c.doctor.pk %}">View slots</a>
+      </div>
+    {% empty %}<div class="empty-state">No camps scheduled for your cluster yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

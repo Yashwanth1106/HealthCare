@@ -1,0 +1,25 @@
+{% if data.has_data %}
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card p-3 h-100"><h6>Blood pressure (mmHg)</h6><div class="chart-wrap"><canvas id="c-bp"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card p-3 h-100"><h6>{{ data.chart.sugar_label }}</h6><div class="chart-wrap"><canvas id="c-sugar"></canvas></div></div></div>
+  <div class="col-12"><div class="card p-3"><h6>Weight (kg)</h6><div class="chart-wrap"><canvas id="c-weight"></canvas></div></div></div>
+</div>
+{{ data.chart|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  var d = JSON.parse(document.getElementById("chart-data").textContent);
+  function ds(label, values, color) { return {label: label, data: values, borderColor: color, backgroundColor: color, tension: .3, spanGaps: true}; }
+  function line(id, sets) {
+    var el = document.getElementById(id); if (!el) return;
+    new Chart(el, {type: "line", data: {labels: d.labels, datasets: sets},
+      options: {maintainAspectRatio: false, interaction: {mode: "index", intersect: false}}});
+  }
+  line("c-bp", [ds("Systolic", d.systolic, "#dc3545"), ds("Diastolic", d.diastolic, "#fd7e14")]);
+  line("c-sugar", [ds("Blood sugar", d.sugar, "#0f9d8a")]);
+  line("c-weight", [ds("Weight", d.weight, "#0b2545")]);
+})();
+</script>
+{% else %}
+<div class="empty-state">No readings in this period yet. Add a reading to start the trend charts.</div>
+{% endif %}

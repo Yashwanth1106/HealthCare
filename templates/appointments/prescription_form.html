@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Prescription{% endblock %}
+{% block content %}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h3 class="mb-0">Prescription</h3><div class="small text-body-secondary">{{ appt.booked_for }} &middot; {{ appt.slot.date|date:"d M Y" }} {{ appt.slot.start_time|time:"h:i A" }}</div></div>
+  {% if record.pk and record.items.exists %}<a class="btn btn-outline-primary btn-sm" href="{% url 'appointments:prescription_pdf' appt.pk %}">Download prescription PDF</a>{% endif %}
+</div>
+<div class="card p-4">
+  <form method="post">{% csrf_token %}
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Remove</th></tr></thead>
+      <tbody>
+      {% for form in formset %}
+        <tr>
+          {% for field in form.visible_fields %}<td>{{ field }}{% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>{% endfor %}
+          <td>{% if form.instance.pk %}{{ form.DELETE }}{% endif %}{{ form.id }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="small text-body-secondary">Example frequency: 1-0-1 after food (morning-noon-night).</p>
+    <div class="mb-3"><label class="form-label" for="instructions">Doctor's instructions</label>
+      <textarea class="form-control" id="instructions" name="instructions" rows="3">{{ record.notes }}</textarea></div>
+    <button class="btn btn-success">Save prescription</button>
+    <a class="btn btn-link" href="{% url 'appointments:doctor_dashboard' %}">Back to dashboard</a>
+  </form>
+</div>
+{% endblock %}

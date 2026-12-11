@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}CSC Operator Portal{% endblock %}
+{% block content %}
+<div class="page-head mb-3"><h3 class="mb-0">CSC operator portal</h3>
+  <div class="text-body-secondary small">Register people who do not have a phone or account, then book an appointment for them with their consent. You see only the details needed to book.</div></div>
+<div class="row g-4">
+  <div class="col-lg-5"><div class="card p-4"><h5>Register a person</h5>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="register">{{ reg_form.as_div }}
+      <button class="btn btn-primary mt-2">Register and choose slot</button></form></div></div>
+  <div class="col-lg-7">
+    <div class="card p-3 mb-4"><div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h6 class="mb-0">People you registered</h6>
+      <form method="get" class="d-flex gap-2"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Name or phone" aria-label="Search people"><button class="btn btn-sm btn-outline-primary">Search</button></form></div>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Name</th><th>Phone</th><th></th></tr></thead><tbody>
+      {% for v in villagers %}<tr><td>{{ v.display_name }}</td><td>{{ v.phone }}</td><td class="text-end"><a class="btn btn-sm btn-success" href="{% url 'appointments:operator_book' v.pk %}">Book</a></td></tr>
+      {% empty %}<tr><td colspan="3" class="text-body-secondary">No one registered yet.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card p-3"><div class="d-flex justify-content-between mb-2"><h6 class="mb-0">Recent bookings</h6><a class="small" href="{% url 'appointments:operator_bookings' %}">All</a></div>
+      <ul class="list-group list-group-flush">
+      {% for b in bookings %}<li class="list-group-item d-flex justify-content-between px-0"><span>{{ b.patient.display_name }} &middot; {{ b.doctor.name }} &middot; {{ b.slot.date|date:"d M" }} {{ b.slot.start_time|time:"h:i A" }}</span><a class="small" href="{% url 'appointments:receipt' b.pk %}">Receipt</a></li>
+      {% empty %}<li class="list-group-item px-0 text-body-secondary">No bookings yet.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endblock %}

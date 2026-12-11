@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Myth vs Fact" %}{% endblock %}
+{% block content %}
+<h3>{% trans "Myth vs Fact" %}</h3>
+<form class="mb-3" method="get"><select class="form-select w-auto d-inline" name="category" onchange="this.form.submit()"><option value="">All categories</option>
+  {% for key, label in categories %}<option value="{{ key }}" {% if key == category %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
+<div class="row g-3">
+  {% for m in items %}
+  <div class="col-md-6"><div class="card h-100"><div class="card-body">
+    <div class="text-danger fw-bold">&#10007; Myth</div><p>{{ m.myth }}</p>
+    <div class="text-success fw-bold">&#10003; Fact</div><p class="mb-0">{{ m.fact }}</p>
+  </div></div></div>
+  {% empty %}<p class="text-body-secondary">Nothing here yet.</p>{% endfor %}
+</div>
+{% endblock %}

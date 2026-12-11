@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Articles" %}{% endblock %}
+{% block content %}
+<h3>{% trans "Articles" %}</h3>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search articles"></div>
+  <div class="col-md-4"><select class="form-select" name="category"><option value="">All categories</option>
+    {% for key, label in categories %}<option value="{{ key }}" {% if key == category %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100">{% trans "Search" %}</button></div>
+</form>
+<div class="row g-3">
+  {% for a in articles %}
+  <div class="col-md-6 col-lg-4"><div class="card h-100 p-3">
+    <div><span class="badge text-bg-secondary">{{ a.get_category_display }}</span> <span class="badge text-bg-light border">{{ a.get_age_group_display }}</span></div>
+    <h6 class="mt-2">{{ a.title }}</h6><p class="small">{{ a.summary }}</p>
+    <a class="mt-auto" href="{% url 'awareness:article_detail' a.pk %}">{% trans "Read more" %}</a>
+  </div></div>
+  {% empty %}<p class="text-body-secondary">No articles found.</p>{% endfor %}
+</div>
+{% endblock %}

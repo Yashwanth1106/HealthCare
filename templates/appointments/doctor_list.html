@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Doctors" %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">{% trans "Doctors" %}</h3>
+  {% if user.is_patient %}<a class="btn btn-danger" href="{% url 'appointments:urgent' %}">{% trans "Urgent Booking" %}</a>{% endif %}
+</div>
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Name, specialization or qualification"></div>
+  <div class="col-md-3"><select class="form-select" name="spec"><option value="">All specializations</option>
+    {% for s in specializations %}<option value="{{ s.pk }}" {% if spec == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="sort">
+    <option value="rating" {% if sort == "rating" %}selected{% endif %}>Top rated</option>
+    <option value="fees" {% if sort == "fees" %}selected{% endif %}>Lowest fees</option>
+    <option value="experience" {% if sort == "experience" %}selected{% endif %}>Most experienced</option></select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">{% trans "Search" %}</button></div>
+</form>
+<div class="row g-3">
+  {% for d in doctors %}
+  <div class="col-md-6 col-lg-4"><div class="card h-100 p-3">
+    <h5 class="mb-0">{{ d.name }}</h5>
+    <div class="text-body-secondary small">{{ d.specialization.name }} &middot; {{ d.qualification }}</div>
+    <div class="my-2">{% if d.avg %}<span class="rating-star">&#9733;</span> {{ d.avg|floatformat:1 }} <small class="text-body-secondary">({{ d.n_reviews }})</small>{% else %}<small class="text-body-secondary">No reviews yet</small>{% endif %}</div>
+    <div class="small mb-3">{{ d.experience_years }} years &middot; Fees &#8377;{{ d.fees|floatformat:0 }} &middot; {{ d.consult_minutes }} min</div>
+    <a class="btn btn-primary mt-auto" href="{% url 'appointments:doctor_detail' d.pk %}">View slots</a>
+  </div></div>
+  {% empty %}<p class="text-body-secondary">No doctors match your search.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card p-4">
+  <h4>Complete visit</h4>
+  <p>{{ appt.booked_for }} &middot; {{ appt.slot.date|date:"d M Y" }} {{ appt.slot.start_time|time:"h:i A" }}
+    {% if appt.symptoms %}<br><small class="text-body-secondary">Symptoms: {{ appt.symptoms }}</small>{% endif %}</p>
+  <form method="post" enctype="multipart/form-data" class="dj">{% csrf_token %}{{ form.as_div }}
+    <button class="btn btn-success mt-3">Save record and complete</button>
+    <a class="btn btn-link mt-3" href="{% url 'appointments:doctor_dashboard' %}">Back</a></form>
+</div></div></div>
+{% endblock %}

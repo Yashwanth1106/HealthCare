@@ -1,0 +1,2 @@
+# Only needed when DB_ENGINE=mysql
+mysqlclient>=2.2

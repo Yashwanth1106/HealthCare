@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Operator bookings{% endblock %}
+{% block content %}
+<h3 class="mb-3">Bookings made by me</h3>
+<div class="table-responsive card p-0"><table class="table align-middle mb-0">
+  <thead><tr><th>Date</th><th>Person</th><th>Doctor</th><th>Status</th><th>Consent</th><th></th></tr></thead>
+  <tbody>{% for b in bookings %}<tr><td>{{ b.slot.date|date:"d M Y" }} {{ b.slot.start_time|time:"h:i A" }}</td><td>{{ b.patient.display_name }}</td><td>{{ b.doctor.name }}</td><td>{{ b.get_status_display }}</td><td>{% if b.consent_given %}Yes{% else %}No{% endif %}</td><td><a class="btn btn-sm btn-outline-primary" href="{% url 'appointments:receipt' b.pk %}">Receipt</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-body-secondary p-4">No bookings yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

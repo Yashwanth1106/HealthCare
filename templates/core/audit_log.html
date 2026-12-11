@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Audit log</h3>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><select name="action" class="form-select form-select-sm"><option value="">All actions</option>{% for a in actions %}<option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><input name="user" value="{{ username }}" class="form-control form-control-sm" placeholder="Username"></div>
+  <div class="col-auto"><button class="btn btn-sm btn-primary">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-sm">
+  <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Object</th><th>Details</th><th>IP</th></tr></thead>
+  <tbody>{% for l in logs %}<tr><td>{{ l.timestamp|date:"d M, H:i:s" }}</td><td>{{ l.user.username|default:"-" }}</td><td><span class="badge text-bg-secondary">{{ l.action }}</span></td><td>{{ l.model_name }} {{ l.object_repr }}</td><td>{{ l.details }}</td><td>{{ l.ip|default:"" }}</td></tr>
+  {% empty %}<tr><td colspan="6">No entries.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

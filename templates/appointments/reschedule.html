@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8">
+  <div class="card p-4">
+    <h4>{% trans "Reschedule" %}</h4>
+    <p>Current: {{ appt.doctor.name }}, {{ appt.slot.date|date:"d M Y" }} at {{ appt.slot.start_time|time:"h:i A" }}.
+      {% if appt.status == "needs_reschedule" %}<span class="text-warning-emphasis">The doctor is on leave that day.</span>{% endif %}</p>
+    <form method="post">{% csrf_token %}
+      {% regroup slots by date as days %}
+      {% for day in days %}
+        <h6 class="mt-3">{{ day.grouper|date:"l, d M" }}</h6>
+        <div class="d-flex flex-wrap gap-2">
+          {% for s in day.list %}
+            <input type="radio" class="btn-check" name="slot" id="s{{ s.pk }}" value="{{ s.pk }}" required>
+            <label class="btn btn-sm btn-outline-success slot-btn" for="s{{ s.pk }}">{{ s.start_time|time:"h:i A" }}</label>
+          {% endfor %}
+        </div>
+      {% empty %}<p class="text-body-secondary">No free slots in the next 14 days.</p>{% endfor %}
+      {% if slots %}<button class="btn btn-success mt-4">Confirm new slot</button>{% endif %}
+      <a class="btn btn-link mt-4" href="{% url 'appointments:mine' %}">Back</a>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

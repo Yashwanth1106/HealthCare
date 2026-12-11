@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ doctor.name }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h4 class="mb-0">{{ doctor.name }}</h4>
+      <div class="text-body-secondary">{{ doctor.specialization.name }}</div>
+      <hr>
+      <div class="small">Qualification: {{ doctor.qualification }}<br>Experience: {{ doctor.experience_years }} years<br>Fees: &#8377;{{ doctor.fees|floatformat:0 }}<br>Consultation: {{ doctor.consult_minutes }} min</div>
+      <div class="my-2">{% if avg %}<span class="rating-star">&#9733;</span> {{ avg|floatformat:1 }}{% else %}No reviews yet{% endif %}</div>
+      {% if doctor.bio %}<p class="small">{{ doctor.bio }}</p>{% endif %}
+      {% if user.is_patient %}<a class="btn btn-outline-danger btn-sm" href="{% url 'appointments:urgent' %}?doctor={{ doctor.pk }}">{% trans "Urgent Booking" %}</a>{% endif %}
+    </div>
+    <div class="card p-3 mt-3">
+      <h6>Patient reviews</h6>
+      {% for r in reviews %}<div class="small mb-2"><span class="rating-star">{% for i in "12345" %}{% if forloop.counter <= r.rating %}&#9733;{% endif %}{% endfor %}</span> {{ r.patient.first_name|default:r.patient.username }}<br>{{ r.comment }}</div>
+      {% empty %}<div class="small text-body-secondary">No reviews yet.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <ul class="nav nav-tabs mb-3" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-list">Next 7 days</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-cal" id="cal-tab">Calendar view</button></li>
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="tab-list">
+        {% for day, slots in grouped.items %}
+          <h6 class="mt-3">{{ day|date:"l, d M Y" }}</h6>
+          <div class="d-flex flex-wrap gap-2">
+            {% for s in slots %}
+              {% if s.is_blocked %}
+                <span class="btn btn-sm btn-secondary disabled slot-btn">{{ s.start_time|time:"h:i A" }}<br><small>On leave</small></span>
+              {% elif s.is_booked %}
+                <div class="border rounded p-1 text-center small">
+                  <div class="text-danger">{{ s.start_time|time:"h:i A" }} booked</div>
+                  {% if user.is_patient %}
+                    {% if s.pk in my_waitlist %}
+                      <form method="post" action="{% url 'appointments:waitlist_leave' s.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Leave waitlist</button></form>
+                    {% else %}
+                      <form method="post" action="{% url 'appointments:waitlist_join' s.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-warning">{% trans "Join Waitlist" %}</button></form>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              {% elif s.is_held and s.held_for_id != user.id %}
+                <span class="btn btn-sm btn-outline-secondary disabled slot-btn">{{ s.start_time|time:"h:i A" }}<br><small>Held</small></span>
+              {% else %}
+                {% if user.is_patient %}<a class="btn btn-sm btn-outline-success slot-btn" href="{% url 'appointments:book' s.pk %}">{{ s.start_time|time:"h:i A" }}</a>
+                {% else %}<span class="btn btn-sm btn-outline-success disabled slot-btn">{{ s.start_time|time:"h:i A" }}</span>{% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% empty %}<p class="text-body-secondary">No slots published for the next 7 days.</p>{% endfor %}
+        {% if not user.is_patient %}<p class="small text-body-secondary mt-3">Only patient accounts can book appointments.</p>{% endif %}
+      </div>
+      <div class="tab-pane fade" id="tab-cal"><div id="calendar"></div>
+        <p class="small mt-2"><span class="badge text-bg-success">Free</span> <span class="badge text-bg-danger">Booked</span> <span class="badge text-bg-primary">Your booking</span> <span class="badge text-bg-secondary">On leave</span> Click a green slot to book.</p></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script>
+  var calendar = null;
+  document.getElementById("cal-tab").addEventListener("shown.bs.tab", function () {
+    if (calendar) { calendar.updateSize(); return; }
+    calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
+      initialView: "timeGridWeek", height: "auto", slotMinTime: "07:00:00", slotMaxTime: "21:00:00", allDaySlot: false,
+      headerToolbar: {left: "prev,next today", center: "title", right: "timeGridWeek,dayGridMonth"},
+      events: "{% url 'appointments:slots_json' doctor.pk %}"
+    });
+    calendar.render();
+  });
+</script>
+{% endblock %}

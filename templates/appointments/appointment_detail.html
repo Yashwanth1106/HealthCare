@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}Appointment #{{ appt.pk }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h4>Appointment #{{ appt.pk }}
+        {% if appt.priority %}<span class="badge priority-badge">Priority</span>{% endif %}{% if appt.is_followup %}<span class="badge text-bg-info">Follow-up</span>{% endif %}</h4>
+      <dl class="row mb-0">
+        <dt class="col-4">Doctor</dt><dd class="col-8">{{ appt.doctor.name }} ({{ appt.doctor.specialization.name }})</dd>
+        <dt class="col-4">When</dt><dd class="col-8">{{ appt.slot.date|date:"l, d M Y" }} at {{ appt.slot.start_time|time:"h:i A" }}</dd>
+        <dt class="col-4">Patient</dt><dd class="col-8">{{ appt.booked_for }}{% if appt.dependent %} (booked by {{ appt.patient.display_name }}){% endif %}</dd>
+        <dt class="col-4">Reason</dt><dd class="col-8">{{ appt.reason|default:"-" }}</dd>
+        {% if appt.symptoms %}<dt class="col-4">Symptoms</dt><dd class="col-8">{{ appt.symptoms }}</dd>{% endif %}
+        <dt class="col-4">Status</dt><dd class="col-8"><span class="badge text-bg-secondary" id="status-badge">{{ appt.get_status_display }}</span>{% if appt.checked_in %} <span class="badge text-bg-success">Checked in</span>{% endif %}</dd>
+      </dl>
+      {% if is_today %}
+      <div class="alert alert-info mt-3 mb-0" id="queue-box" data-url="{% url 'appointments:queue_json' appt.pk %}">
+        <strong>Live queue:</strong> <span id="q-ahead">{{ ahead }}</span> patient(s) ahead &middot; estimated wait <span id="q-wait">{{ wait }}</span> min
+        <div class="small text-body-secondary">Updates every 30 seconds.</div>
+      </div>
+      {% endif %}
+      <div class="mt-3 d-flex flex-wrap gap-2">
+        {% if appt.is_open and user == appt.patient %}
+          <a class="btn btn-outline-secondary" href="{% url 'appointments:reschedule' appt.pk %}">{% trans "Reschedule" %}</a>
+        {% endif %}
+        {% if appt.is_open %}
+          <form method="post" action="{% url 'appointments:cancel' appt.pk %}" onsubmit="return confirm('Cancel this appointment?')">{% csrf_token %}<button class="btn btn-outline-danger">{% trans "Cancel" %}</button></form>
+        {% endif %}
+        {% if appt.status == "completed" and user == appt.patient %}
+          {% if has_record %}<a class="btn btn-outline-primary" href="{% url 'appointments:records' %}">View record</a>{% endif %}
+          {% if not has_review %}<a class="btn btn-warning" href="{% url 'appointments:review' appt.pk %}">Rate this doctor</a>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-4 text-center">
+      <h5>QR appointment pass</h5>
+      {% if appt.is_open %}
+        <img src="{% url 'appointments:qr' appt.pk %}" alt="QR pass" class="img-fluid mx-auto" style="max-width:240px">
+        <p class="small text-body-secondary mt-2 mb-0">Show this code at the hospital desk for quick check-in.</p>
+      {% else %}<p class="text-body-secondary mb-0">The pass is only available for active appointments.</p>{% endif %}
+    </div>
+  </div>
+</div>
+<div class="card p-4 mt-4">
+  <h5>Prescription and bill</h5>
+  {% if has_record %}
+    {% for it in appt.record.items.all %}
+      <div class="small border-top py-1">&bull; <strong>{{ it.medicine }}</strong> {{ it.dosage }} &middot; {{ it.frequency }} &middot; {{ it.duration }}</div>
+    {% empty %}{% if appt.record.prescription %}<div class="small">{{ appt.record.prescription|linebreaksbr }}</div>{% endif %}{% endfor %}
+  {% else %}<p class="small text-body-secondary mb-2">The prescription appears here after the visit is completed.</p>{% endif %}
+  {% if appt.record.notes %}<div class="small mt-2"><strong>Doctor's instructions:</strong> {{ appt.record.notes }}</div>{% endif %}
+  {% if appt.bill %}
+    <div class="mt-3 small">Total &#8377;{{ appt.bill.total|floatformat:2 }} &middot;
+      {% if appt.bill.is_paid %}<span class="badge text-bg-success">Paid</span>{% else %}<span class="badge text-bg-warning">Payment pending</span>{% endif %}</div>
+  {% endif %}
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% if has_record and appt.record.items.exists %}<a class="btn btn-sm btn-outline-primary" href="{% url 'appointments:prescription_pdf' appt.pk %}">Prescription PDF</a>{% endif %}
+    {% if appt.bill %}<a class="btn btn-sm btn-outline-success" href="{% url 'appointments:bill_pdf' appt.pk %}">Bill PDF</a>{% endif %}
+    {% if appt.booked_by_operator %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'appointments:receipt' appt.pk %}">Booking receipt</a>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if is_today %}
+<script>
+  var box = document.getElementById("queue-box");
+  function poll() {
+    fetch(box.dataset.url).then(r => r.json()).then(function (d) {
+      document.getElementById("q-ahead").textContent = d.ahead;
+      document.getElementById("q-wait").textContent = d.wait_minutes;
+      document.getElementById("status-badge").textContent = d.status;
+    });
+  }
+  setInterval(poll, 30000);
+</script>
+{% endif %}
+{% endblock %}

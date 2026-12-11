@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.display_name }}{% endblock %}
+{% block content %}
+{% if allergies %}
+<div class="alert alert-danger d-flex gap-2 align-items-start" role="alert">
+  <strong>Allergy warning:</strong>
+  <span>{% for a in allergies %}{{ a.title }}{% if a.detail %} ({{ a.detail }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+</div>
+{% endif %}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h3 class="mb-0">{{ patient.display_name }}</h3>
+    <div class="small text-body-secondary">{{ patient.age|default:"-" }} yrs &middot; {{ patient.get_gender_display|default:"-" }} &middot; Blood group {{ patient.blood_group|default:"-" }} &middot; {{ patient.phone|default:"-" }}</div>
+    {% if patient.address %}<div class="small text-body-secondary">{{ patient.address }}</div>{% endif %}
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'appointments:patient_search' %}">Back to patients</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card p-3 mb-4"><h6>Medical history shared by patient</h6>
+      {% for e in shared_history %}
+        <div class="border-top py-2"><strong>{{ e.get_kind_display }}:</strong> {{ e.title }}{% if e.year %} <span class="small text-body-secondary">({{ e.year }})</span>{% endif %}{% if e.detail %}<div class="small text-body-secondary">{{ e.detail }}</div>{% endif %}</div>
+      {% empty %}<div class="small text-body-secondary">The patient has not shared any history items.</div>{% endfor %}
+    </div>
+    <div class="card p-3 mb-4"><h6>Add a reading from this visit</h6>
+      <form method="post" class="dj">{% csrf_token %}{{ vform.as_div }}<button class="btn btn-primary btn-sm mt-2">Save reading</button></form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card p-3 mb-4"><h6>Patient health timeline</h6>
+      <ul class="list-unstyled mb-0">
+      {% for when, kind, item in timeline %}
+        <li class="border-top py-2">
+          <div class="small text-body-secondary">{{ when|date:"d M Y" }}{% if kind == "vitals" %} &middot; reading{% endif %}</div>
+          {% if kind == "visit" %}
+            <strong>{{ item.doctor.name }}</strong> <span class="small">{{ item.doctor.specialization.name }}</span>
+            {% if item.record.diagnosis %}<div>Diagnosis: {{ item.record.diagnosis }}</div>{% endif %}
+            {% if item.doctor_id != doctor.id %}<span class="badge text-bg-secondary">Other doctor</span>{% endif %}
+          {% else %}
+            BP {% if item.systolic %}{{ item.systolic }}/{{ item.diastolic }}{% else %}-{% endif %},
+            sugar {{ item.sugar|default:"-" }}, weight {{ item.weight|default:"-" }}
+          {% endif %}
+        </li>
+      {% empty %}<li class="small text-body-secondary">No history yet.</li>{% endfor %}
+      </ul>
+    </div>
+    <div class="card p-3 mb-4"><h6>Visits with you</h6>
+      {% for a in own_visits %}
+        <div class="border-top py-2"><strong>{{ a.slot.date|date:"d M Y" }}</strong> &middot; {{ a.get_status_display }} &middot; {{ a.booked_for }}
+          {% if a.record %}<div>Diagnosis: {{ a.record.diagnosis|default:"-" }}</div>
+            {% for it in a.record.items.all %}<div class="small">&bull; {{ it.medicine }} {{ it.dosage }} {{ it.frequency }} {{ it.duration }}</div>{% endfor %}{% endif %}
+          <div class="mt-1"><a class="btn btn-sm btn-outline-primary" href="{% url 'appointments:prescription_edit' a.pk %}">Prescription</a>
+            <a class="btn btn-sm btn-outline-success" href="{% url 'appointments:bill_edit' a.pk %}">Bill</a></div>
+        </div>
+      {% empty %}<div class="small text-body-secondary">No visits with you yet.</div>{% endfor %}
+    </div>
+    {% if other_visits %}
+    <div class="card p-3 mb-4"><h6>Visits with other doctors (shared by patient)</h6>
+      {% for a in other_visits %}<div class="border-top py-2"><strong>{{ a.slot.date|date:"d M Y" }}</strong> &middot; {{ a.doctor.name }}
+        {% if a.record and a.record.diagnosis %}<div>Diagnosis: {{ a.record.diagnosis }}</div>{% endif %}
+        {% if a.record %}{% for it in a.record.items.all %}<div class="small">&bull; {{ it.medicine }} {{ it.dosage }} {{ it.frequency }}</div>{% endfor %}{% endif %}
+      </div>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card p-3 mt-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <h6 class="mb-0">Trends</h6>
+    <form method="get" class="d-flex gap-2"><select name="range" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Date range">
+      {% for key, label, days in ranges %}<option value="{{ key }}" {% if key == range_key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
+  </div>
+  {% include "appointments/_insight_cards.html" %}
+  {% include "appointments/_vitals_charts.html" %}
+</div>
+{% endblock %}

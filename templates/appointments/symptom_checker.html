@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Symptom Checker" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h3>{% trans "Symptom Checker" %}</h3>
+  <p class="text-body-secondary">Describe your symptoms (for example "fever, headache and body pain") and we suggest which type of doctor to see.
+    <strong>This is not a diagnosis.</strong></p>
+  <form method="post" class="mb-4">{% csrf_token %}
+    <textarea name="symptoms" class="form-control mb-2" rows="3" required placeholder="Type your symptoms here">{{ text }}</textarea>
+    <button class="btn btn-primary">Suggest specialist</button>
+  </form>
+  {% if emergency %}<div class="alert alert-danger"><strong>Your description includes warning signs.</strong> Call 112 or go to the nearest emergency room now instead of waiting for an appointment. <a href="{% url 'core:emergency' %}">Emergency help</a></div>{% endif %}
+  {% for r in results %}
+    <div class="card p-3 mb-3">
+      <h5>{{ r.spec.name }} <span class="badge text-bg-primary">{{ r.score }} match{{ r.score|pluralize:"es" }}</span></h5>
+      <div class="small text-body-secondary mb-2">Matched: {{ r.matched|join:", " }}. {{ r.spec.description }}</div>
+      {% if user.is_authenticated %}
+        {% for d in r.doctors %}<a class="btn btn-sm btn-outline-primary me-2 mb-1" href="{% url 'appointments:doctor_detail' d.pk %}">{{ d.name }}{% if d.avg %} &#9733;{{ d.avg|floatformat:1 }}{% endif %}</a>
+        {% empty %}<span class="small text-body-secondary">No approved doctors yet in this specialization.</span>{% endfor %}
+      {% else %}<a href="{% url 'accounts:login' %}">Log in</a> to book with a doctor.{% endif %}
+    </div>
+  {% empty %}
+    {% if searched and not emergency %}<div class="alert alert-info">We could not match those symptoms. Try different words, or start with a General Physician.</div>{% endif %}
+  {% endfor %}
+</div></div>
+{% endblock %}

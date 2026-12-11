@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <span class="badge text-bg-secondary">{{ article.get_category_display }}</span>
+  <h2 class="mt-2">{{ article.title }}</h2>
+  <div class="text-body-secondary small mb-3">{{ article.created_at|date:"d M Y" }} &middot; {{ article.read_minutes }} min read &middot; {{ article.get_age_group_display }}</div>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <button class="btn btn-sm btn-outline-primary" id="tts-play" type="button">&#128266; Listen</button>
+    <button class="btn btn-sm btn-outline-secondary" id="tts-stop" type="button">Stop</button>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'awareness:toggle_bookmark' article.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-warning">{% if bookmarked %}&#9733; Bookmarked{% else %}&#9734; Bookmark{% endif %}</button></form>
+    {% endif %}
+    <a class="btn btn-sm btn-success" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlencode }}">Share on WhatsApp</a>
+  </div>
+  <article id="article-body" class="fs-5" style="line-height:1.7">{{ article.content|linebreaks }}</article>
+  <p class="small text-body-secondary">This article is for education and does not replace professional medical advice.</p>
+  {% if related %}<h6 class="mt-4">Related</h6><ul>{% for r in related %}<li><a href="{% url 'awareness:article_detail' r.pk %}">{{ r.title }}</a></li>{% endfor %}</ul>{% endif %}
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Text-to-speech using the browser's Web Speech API
+  var play = document.getElementById("tts-play"), stop = document.getElementById("tts-stop");
+  if (!("speechSynthesis" in window)) { play.disabled = true; stop.disabled = true; play.title = "Not supported in this browser"; }
+  play.addEventListener("click", function () {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(document.getElementById("article-body").innerText);
+    u.lang = document.documentElement.lang === "hi" ? "hi-IN" : (document.documentElement.lang === "kn" ? "kn-IN" : "en-IN");
+    window.speechSynthesis.speak(u);
+  });
+  stop.addEventListener("click", function () { window.speechSynthesis.cancel(); });
+  window.addEventListener("beforeunload", function () { window.speechSynthesis.cancel(); });
+</script>
+{% endblock %}

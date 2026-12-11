@@ -1,0 +1,13 @@
+<div class="row g-3 mb-3">
+  {% for c in data.cards %}
+  <div class="col-sm-6 col-xl-4"><div class="card stat-card p-3 h-100">
+    <div class="small text-body-secondary">{{ c.title }}</div>
+    <div class="display-6">{{ c.value }} <span class="fs-6 text-body-secondary">{{ c.unit }}</span></div>
+    {% if c.status %}<span class="badge text-bg-{{ c.status_css }}">{{ c.status }}</span>{% endif %}
+    {% if c.insight %}<div class="small mt-2"><span class="badge text-bg-{{ c.insight.trend_css }}">{{ c.insight.arrow }} {{ c.insight.trend }}</span> {{ c.insight.message }}</div>{% endif %}
+  </div></div>
+  {% empty %}
+  <div class="col-12"><div class="empty-state">No readings yet.</div></div>
+  {% endfor %}
+</div>
+{% if data.messages %}<ul class="small">{% for m in data.messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}

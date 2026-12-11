@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Dashboard" %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div><h3 class="mb-0">{{ doctor.name }}</h3><div class="text-body-secondary">{{ doctor.specialization.name }}</div></div>
+  <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'appointments:patient_search' %}">My patients</a><a class="btn btn-primary" href="{% url 'appointments:doctor_slots' %}">Manage slots &amp; leave</a></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">Today</div><div class="display-6">{{ todays|length }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">Total patients</div><div class="display-6">{{ patients_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">Total appointments</div><div class="display-6">{{ stats.total }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">No-show rate</div><div class="display-6">{{ stats.no_show_rate }}%</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small">Rating</div><div class="display-6">{% if avg %}{{ avg|floatformat:1 }}{% else %}-{% endif %}</div><div class="small">{{ review_count }} review(s)</div></div></div>
+</div>
+
+<h5>Today's queue</h5>
+<div class="table-responsive mb-4"><table class="table align-middle">
+  <thead><tr><th>Time</th><th>Patient</th><th>Reason</th><th>Flags</th><th></th></tr></thead>
+  <tbody>
+  {% for a in todays %}
+    <tr>
+      <td>{{ a.slot.start_time|time:"h:i A" }}</td>
+      <td>{{ a.booked_for }}{% if a.dependent %}<div class="small text-body-secondary">booked by {{ a.patient.display_name }}</div>{% endif %}</td>
+      <td>{{ a.reason|default:"-" }}{% if a.symptoms %}<div class="small text-body-secondary">{{ a.symptoms|truncatechars:80 }}</div>{% endif %}</td>
+      <td>{% if a.priority %}<span class="badge priority-badge">Priority</span> {% endif %}{% if a.is_followup %}<span class="badge text-bg-info">Follow-up</span> {% endif %}
+        {% if a.checked_in %}<span class="badge text-bg-success">Checked in</span> {% endif %}{% if a.patient.is_frequent_no_show %}<span class="badge text-bg-warning">Frequent no-show</span>{% endif %}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-success" href="{% url 'appointments:complete' a.pk %}">Complete</a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'appointments:prescription_edit' a.pk %}">Prescription</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'appointments:bill_edit' a.pk %}">Bill</a>
+        <form class="d-inline" method="post" action="{% url 'appointments:no_show' a.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-warning">No-show</button></form>
+        <form class="d-inline" method="post" action="{% url 'appointments:cancel' a.pk %}" onsubmit="return confirm('Cancel this appointment and notify the patient?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="5" class="text-body-secondary">No appointments today.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+<h5>Next 7 days</h5>
+<ul class="list-group mb-4">
+  {% for a in upcoming %}<li class="list-group-item d-flex justify-content-between"><span>{{ a.slot.date|date:"D d M" }} {{ a.slot.start_time|time:"h:i A" }} &middot; {{ a.booked_for }}{% if a.priority %} <span class="badge priority-badge">Priority</span>{% endif %}{% if a.status == "needs_reschedule" %} <span class="badge text-bg-warning">Needs rescheduling</span>{% endif %}</span></li>
+  {% empty %}<li class="list-group-item text-body-secondary">Nothing booked for the coming week.</li>{% endfor %}
+</ul>
+
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card p-3"><h6>Appointments per day</h6><div class="chart-wrap"><canvas id="c-days"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card p-3"><h6>Status mix</h6><div class="chart-wrap"><canvas id="c-status"></canvas></div></div></div>
+  <div class="col-12"><div class="card p-3"><h6>Peak hours</h6><div class="chart-wrap"><canvas id="c-hours"></canvas></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+fetch("{% url 'appointments:doctor_analytics' %}").then(r => r.json()).then(d => {
+  var opts = {maintainAspectRatio: false, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}};
+  new Chart(document.getElementById("c-days"), {type: "bar", data: {labels: d.days.labels, datasets: [{label: "Appointments", data: d.days.counts, backgroundColor: "#0d6efd"}]}, options: opts});
+  new Chart(document.getElementById("c-hours"), {type: "line", data: {labels: d.hours.labels, datasets: [{label: "Appointments", data: d.hours.counts, borderColor: "#198754", tension: .3}]}, options: opts});
+  new Chart(document.getElementById("c-status"), {type: "doughnut", data: {labels: Object.keys(d.status), datasets: [{data: Object.values(d.status), backgroundColor: ["#0d6efd","#198754","#dc3545","#fd7e14","#6c757d"]}]}, options: {maintainAspectRatio: false}});
+});
+</script>
+{% endblock %}

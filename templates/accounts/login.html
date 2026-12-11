@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Login" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <div class="card p-4">
+    <h3 class="mb-3">{% trans "Login" %}</h3>
+    <form method="post" class="dj">{% csrf_token %}
+      {{ form.as_div }}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      <button class="btn btn-primary w-100 mt-2">{% trans "Login" %}</button>
+    </form>
+    <hr>
+    <div class="small">New patient? <a href="{% url 'accounts:register' %}">{% trans "Register" %}</a> &middot;
+      Doctor? <a href="{% url 'accounts:register_doctor' %}">Register as doctor</a></div>
+  </div>
+</div></div>
+{% endblock %}

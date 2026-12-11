@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h3>{{ quiz.title }}</h3><p class="text-body-secondary">{{ quiz.intro }}</p>
+  {% if result %}
+    <div class="alert alert-primary">
+      <h4>{{ result.label }}</h4><p class="mb-1">Score: {{ result.score }} of {{ result.max }}</p><p class="mb-0">{{ result.advice }}</p>
+    </div>
+    <p class="small text-body-secondary">This quiz is educational and is not a diagnosis.</p>
+    <a class="btn btn-outline-primary" href="{% url 'appointments:symptom_checker' %}">Find a doctor ({{ result.specialization }})</a>
+    <a class="btn btn-link" href="{% url 'awareness:quiz_take' slug %}">Retake</a>
+  {% else %}
+  <form method="post">{% csrf_token %}
+    {% for q in quiz.questions %}
+      {% with qi=forloop.counter0 %}
+      <div class="card p-3 mb-3"><div class="fw-semibold mb-2">{{ forloop.counter }}. {{ q.text }}</div>
+        {% for label, score in q.options %}
+          <div class="form-check"><input class="form-check-input" type="radio" name="q{{ qi }}" id="q{{ qi }}o{{ forloop.counter0 }}" value="{{ forloop.counter0 }}" required>
+            <label class="form-check-label" for="q{{ qi }}o{{ forloop.counter0 }}">{{ label }}</label></div>
+        {% endfor %}
+      </div>
+      {% endwith %}
+    {% endfor %}
+    <button class="btn btn-primary">See my result</button>
+  </form>
+  {% endif %}
+</div></div>
+{% endblock %}

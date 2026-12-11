@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Bookmarked articles</h3>
+<ul class="list-group">{% for b in items %}<li class="list-group-item"><a href="{% url 'awareness:article_detail' b.article.pk %}">{{ b.article.title }}</a> <span class="badge text-bg-secondary">{{ b.article.get_category_display }}</span></li>
+{% empty %}<li class="list-group-item text-body-secondary">No bookmarks yet.</li>{% endfor %}</ul>
+{% endblock %}

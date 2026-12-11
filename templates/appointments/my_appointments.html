@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "My Appointments" %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between mb-3">
+  <h3>{% trans "My Appointments" %}</h3>
+  <div class="d-flex gap-2"><a class="btn btn-primary" href="{% url 'appointments:doctor_list' %}">{% trans "Book Appointment" %}</a>
+    <a class="btn btn-danger" href="{% url 'appointments:urgent' %}">{% trans "Urgent Booking" %}</a></div>
+</div>
+<h5>{% trans "Upcoming" %}</h5>
+{% for a in upcoming %}
+<div class="card p-3 mb-3 {% if a.status == 'needs_reschedule' %}border-warning{% endif %}">
+  <div class="d-flex flex-wrap justify-content-between">
+    <div>
+      <h6 class="mb-0">{{ a.doctor.name }} <small class="text-body-secondary">{{ a.doctor.specialization.name }}</small>
+        {% if a.priority %}<span class="badge priority-badge">Priority</span>{% endif %}{% if a.is_followup %}<span class="badge text-bg-info">Follow-up</span>{% endif %}</h6>
+      <div>{{ a.slot.date|date:"l, d M Y" }} at {{ a.slot.start_time|time:"h:i A" }} &middot; For {{ a.booked_for }}</div>
+      {% if a.status == 'needs_reschedule' %}<div class="text-warning-emphasis small">The doctor is on leave. Please choose a new slot.</div>{% endif %}
+      {% if a.wait_minutes is not None and a.slot.date == today %}<div class="small mt-1">Today: <strong>{{ a.ahead }}</strong> patient(s) ahead &middot; estimated wait <strong>{{ a.wait_minutes }} min</strong></div>{% endif %}
+    </div>
+    <div class="d-flex gap-2 align-items-start">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'appointments:detail' a.pk %}">Details &amp; QR</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'appointments:reschedule' a.pk %}">{% trans "Reschedule" %}</a>
+      <form method="post" action="{% url 'appointments:cancel' a.pk %}" onsubmit="return confirm('Cancel this appointment?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">{% trans "Cancel" %}</button></form>
+    </div>
+  </div>
+</div>
+{% empty %}<p class="text-body-secondary">No upcoming appointments.</p>{% endfor %}
+
+<h5 class="mt-4">{% trans "Past" %}</h5>
+<div class="table-responsive"><table class="table table-sm align-middle">
+  <thead><tr><th>Date</th><th>Doctor</th><th>For</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for a in past %}<tr><td>{{ a.slot.date|date:"d M Y" }} {{ a.slot.start_time|time:"h:i A" }}</td><td>{{ a.doctor.name }}</td><td>{{ a.booked_for }}</td><td>{{ a.get_status_display }}</td>
+    <td><a class="btn btn-sm btn-outline-primary" href="{% url 'appointments:detail' a.pk %}">View</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-body-secondary">No past appointments.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

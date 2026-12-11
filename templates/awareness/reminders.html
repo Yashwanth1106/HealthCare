@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Reminders" %}{% endblock %}
+{% block content %}
+<h3>{% trans "Reminders" %}</h3>
+<div class="row g-4">
+  <div class="col-lg-5"><div class="card p-3">
+    <h5>New reminder</h5>
+    <form method="post" class="dj">{% csrf_token %}{{ form.as_div }}<button class="btn btn-primary mt-2">{% trans "Save" %}</button></form>
+    <p class="small text-body-secondary mt-3 mb-0">Reminders arrive in your notifications and by email once a day at the set time. (The server runs <code>python manage.py send_reminders</code>.)</p>
+  </div></div>
+  <div class="col-lg-7">
+    <ul class="list-group">
+      {% for r in items %}
+      <li class="list-group-item d-flex justify-content-between align-items-center {% if not r.active %}text-body-secondary{% endif %}">
+        <span>{% if r.kind == "water" %}&#128167;{% else %}&#128138;{% endif %} <strong>{{ r.time|time:"h:i A" }}</strong> {{ r.name }}{% if r.dosage %} ({{ r.dosage }}){% endif %}</span>
+        <span class="d-flex gap-1">
+          <form method="post" action="{% url 'awareness:reminder_toggle' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if r.active %}Pause{% else %}Resume{% endif %}</button></form>
+          <form method="post" action="{% url 'awareness:reminder_delete' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">&times;</button></form>
+        </span>
+      </li>
+      {% empty %}<li class="list-group-item text-body-secondary">No reminders yet.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
